@@ -220,7 +220,10 @@ def calendar_action(now_ny: datetime) -> str:
     # Final cut Jan 4 17:00 NY: lock in cash from 16:20.
     if (d.month, d.day) == (1, 4) and t >= time(16, 20):
         return "flat"
-    if d.weekday() >= 5:  # weekend (except the Jan 3 reopening handled above)
+    if d.weekday() == 5:  # Saturday: market closed all day
+        return "flat"
+    if d.weekday() == 6 and t < time(17, 20):
+        # Sunday: forex reopens 17:00 NY, starting Monday's split.
         return "flat"
     return "trade"
 
