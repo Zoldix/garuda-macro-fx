@@ -158,6 +158,8 @@ def account() -> tuple[float, dict[str, float]]:
 def place_order(state: dict, symbol: str, side: str, qty: float) -> bool:
     state["seq"] += 1
     save_state(state)  # never reuse a client_order_id after a crash
+    if symbol.endswith(".MASSIVE_FX"):
+        qty = math.floor(qty)  # MASSIVE_FX pairs trade in whole units
     cid = f"mf1.{COMMIT8}.{state['seq']}"
     body = {
         "client_order_id": cid,
