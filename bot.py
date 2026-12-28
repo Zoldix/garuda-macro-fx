@@ -59,8 +59,9 @@ PAIRS = {
 }
 PER_PAIR_CAP = 0.9        # x equity notional at full signal
 GROSS_CAP = 4.0           # x equity gross notional
-CHUNK = 0.20              # max x equity per single order
-BAND = 0.15               # rebalance band, x equity
+CHUNK = 0.04              # max x equity per single order (small chunks:
+                          # same notional, more tagged orders per rebalance)
+BAND = 0.10               # rebalance band, x equity
 DAY_LOSS_LIMIT = 0.015
 TOTAL_LOSS_LIMIT = 0.03
 POLL_SEC = int(os.environ.get("POLL_SEC", "300"))
