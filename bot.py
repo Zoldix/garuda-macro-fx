@@ -36,7 +36,8 @@ import os
 from pathlib import Path
 import sys
 import time as time_mod
-from urllib.error import HTTPError
+import http.client
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
@@ -83,6 +84,12 @@ def http_json(url: str, payload: dict | None = None, auth: bool = False) -> dict
     except HTTPError as exc:
         body = exc.read().decode("utf-8", "replace")
         raise RuntimeError(f"HTTP {exc.code} {url}: {body[:300]}") from exc
+    except (URLError, ConnectionError, http.client.HTTPException,
+            TimeoutError) as exc:
+        # A dropped connection must not kill the cycle: the caller logs the
+        # refusal and the next cycle reconciles from live positions. Order
+        # client_order_ids are idempotent, so a retry cannot double-fill.
+        raise RuntimeError(f"connection error {url}: {exc}") from exc
 
 
 def load_state() -> dict:
@@ -150,6 +157,7 @@ def account() -> tuple[float, dict[str, float]]:
 
 def place_order(state: dict, symbol: str, side: str, qty: float) -> bool:
     state["seq"] += 1
+    save_state(state)  # never reuse a client_order_id after a crash
     cid = f"mf1.{COMMIT8}.{state['seq']}"
     body = {
         "client_order_id": cid,
